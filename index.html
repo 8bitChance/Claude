@@ -167,8 +167,8 @@ function defaults() {
   return {
     scen: 0.5, period: 12, tipDeduction: true,
     options: [
-      // Option 1: two locations of the same chain, 5 shifts a week in total. Shift length is an ASSUMPTION: edit it.
-      { name: 'Option 1: Two restaurants', weeks: 52, jobs: [job('Restaurant 1', 12, 6, 2, 150, 150), job('Restaurant 2', 13.5, 6, 3, 50, 50)] },
+      // Option 1: two locations of the same chain, 5 shifts a week in total. Restaurant 1 shifts are 7-8 hours (7.5 used); Restaurant 2 shifts are assumed 6 hours.
+      { name: 'Option 1: Two restaurants', weeks: 52, jobs: [job('Restaurant 1', 12, 7.5, 2, 150, 150), job('Restaurant 2', 13.5, 6, 3, 50, 50)] },
       // Option 2: one restaurant, $80-$120 tips. Shift length and days per week are ASSUMPTIONS: edit them.
       { name: 'Option 2: One restaurant', weeks: 52, jobs: [job('Restaurant', 12, 6, 5, 80, 120)] }
     ],
@@ -192,6 +192,8 @@ function fromOld() {
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (!state || !Array.isArray(state.options) || state.options.length !== 2) state = Object.assign(defaults(), fromOld() || {});
+// One-time fix for saves made before Restaurant 1's shift length was known (7-8 hours): update it only if still the old 6-hour default.
+if (!state.v) { const j0 = state.options[0].jobs[0]; if (j0 && j0.name === 'Restaurant 1' && num(j0.hrs) === 6) j0.hrs = 7.5; state.v = 2; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
 // ---------- Helpers ----------
