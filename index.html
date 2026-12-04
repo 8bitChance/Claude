@@ -71,7 +71,7 @@
     <div class="card"><h2>Job options</h2><div id="options"></div></div>
     <div class="card">
       <h2>Her monthly expenses</h2>
-      <h3>Shared household bills</h3>
+      <h3>Rent &amp; shared household bills</h3>
       <label for="housing">Rent / mortgage (total)</label>
       <input id="housing" type="number" min="0" step="50">
       <div id="debts" style="margin-top:8px"></div><button data-addl="debts">+ Add shared debt</button>
@@ -172,10 +172,9 @@ function defaults() {
       // Option 2: one restaurant, $80-$120 tips. Shift length and days per week are ASSUMPTIONS: edit them.
       { name: 'Option 2: One restaurant', weeks: 52, jobs: [job('Restaurant', 12, 6, 5, 80, 120)] }
     ],
-    housing: 1700, share: 50,
-    debts: rows(['Student loan', 250], ['Car', 350]),
-    living: rows(['Food', 700], ['Utilities & phone', 300], ['Insurance', 250], ['Transport / gas', 200], ['Misc', 300]),
-    pdebts: [], pliving: rows(['Personal spending', 150])
+    // Her monthly expenses (entered by the user): rent share $875, pet $200, gas $120, food $400, utilities $150.
+    housing: 875, share: 100, debts: [], living: [],
+    pdebts: [], pliving: rows(['Pet bills', 200], ['Gas', 120], ['Food', 400], ['Utilities', 150])
   };
 }
 
@@ -193,7 +192,9 @@ let state;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (!state || !Array.isArray(state.options) || state.options.length !== 2) state = Object.assign(defaults(), fromOld() || {});
 // One-time fix for saves made before Restaurant 1's shift length was known (7-8 hours): update it only if still the old 6-hour default.
-if (!state.v) { const j0 = state.options[0].jobs[0]; if (j0 && j0.name === 'Restaurant 1' && num(j0.hrs) === 6) j0.hrs = 7.5; state.v = 2; }
+if (!state.v || state.v < 2) { const j0 = state.options[0].jobs[0]; if (j0 && j0.name === 'Restaurant 1' && num(j0.hrs) === 6) j0.hrs = 7.5; state.v = 2; }
+// One-time: replace the example expenses with her real ones (rent share $875, pets $200, gas $120, food $400, utilities $150).
+if (state.v < 3) { const d = defaults(); Object.assign(state, { housing: d.housing, share: d.share, debts: d.debts, living: d.living, pdebts: d.pdebts, pliving: d.pliving }); state.v = 3; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
 // ---------- Helpers ----------
