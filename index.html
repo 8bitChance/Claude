@@ -3,498 +3,305 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Household Disposable Income Planner</title>
+<title>Job Option Income Planner</title>
 <style>
-  :root {
-    --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#5d6877; --line:#dfe3e8;
-    --accent:#2a6fdb; --good:#1f8a5b; --bad:#c0392b; --warn:#b7791f;
-    --c-fed:#8a6fd1; --c-fica:#d98a3d; --c-pre:#3aa0b5; --c-house:#6b7b93; --c-debt:#c75a6a; --c-live:#a3a86b; --c-disp:#1f8a5b;
-  }
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#5d6877; --line:#dfe3e8; --accent:#2a6fdb; --good:#1f8a5b; --bad:#c0392b; --warn:#b7791f; --a:#2a6fdb; --b:#d9822b; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#12161c; --card:#1b212a; --ink:#e8ecf1; --muted:#9aa5b4; --line:#2c3541; --accent:#6aa3ff; --good:#4fc38a; --bad:#ff7a6b; --warn:#e0b04f; }
+    :root { --bg:#12161c; --card:#1b212a; --ink:#e8ecf1; --muted:#9aa5b4; --line:#2c3541; --accent:#6aa3ff; --good:#4fc38a; --bad:#ff7a6b; --warn:#e0b04f; --a:#6aa3ff; --b:#f0a050; }
   }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   header { padding:18px 20px 6px; max-width:1300px; margin:0 auto; }
   header h1 { margin:0; font-size:22px; }
   header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
-  main { display:grid; grid-template-columns:minmax(320px,430px) 1fr; gap:16px; padding:12px 20px 40px; max-width:1300px; margin:0 auto; }
+  main { display:grid; grid-template-columns:minmax(320px,440px) 1fr; gap:16px; padding:12px 20px 40px; max-width:1300px; margin:0 auto; }
   @media (max-width:900px){ main{ grid-template-columns:1fr; } }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
   .card h2 { margin:0 0 10px; font-size:16px; }
   .card h3 { margin:12px 0 6px; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   label { display:block; font-size:12px; color:var(--muted); margin-bottom:2px; }
-  input, select { width:100%; padding:7px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
-  input:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; margin-bottom:8px; }
-  .career { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:10px; }
-  .career-head { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
-  .career-head input { font-weight:600; }
+  input { width:100%; padding:7px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
+  input:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:8px; margin-bottom:8px; }
+  .job { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:10px; }
+  .job-head { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .job-head input { font-weight:600; }
+  .opt-title { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .opt-title input { font-weight:700; font-size:16px; }
+  .dot { width:12px; height:12px; border-radius:3px; flex:none; }
   button { font:inherit; cursor:pointer; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:6px 10px; }
   button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
   button.icon { padding:4px 8px; color:var(--muted); }
-  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; margin-right:10px; }
   .seg button { border:0; border-radius:0; background:transparent; padding:5px 10px; font-size:13px; }
   .seg button[aria-pressed="true"] { background:var(--accent); color:#fff; }
   .hint { font-size:12px; color:var(--muted); margin:2px 0 6px; }
   .hint b { color:var(--ink); }
-  .line { display:grid; grid-template-columns:1fr 110px auto; gap:6px; margin-bottom:6px; align-items:center; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
-  .stat { border:1px solid var(--line); border-radius:8px; padding:10px; }
-  .stat .k { font-size:12px; color:var(--muted); }
-  .stat .v { font-size:22px; font-weight:700; }
+  .line { display:grid; grid-template-columns:1fr 100px auto; gap:6px; margin-bottom:6px; align-items:center; }
   .neg { color:var(--bad); } .pos { color:var(--good); }
-  .flag { margin-top:10px; padding:8px 10px; border-radius:6px; font-size:13px; border-left:4px solid var(--warn); background:color-mix(in srgb,var(--warn) 12%,transparent); }
-  .flag.bad { border-color:var(--bad); background:color-mix(in srgb,var(--bad) 12%,transparent); }
-  .flag.ok { border-color:var(--good); background:color-mix(in srgb,var(--good) 12%,transparent); }
-  table.grid { border-collapse:separate; border-spacing:4px; width:100%; }
-  table.grid th { font-size:12px; font-weight:600; color:var(--muted); padding:4px; text-align:center; }
-  table.grid th.rh { text-align:right; }
-  table.grid td { padding:0; }
-  table.grid button.cell { width:100%; padding:12px 6px; border-radius:6px; font-weight:600; border:2px solid transparent; color:#10202b; }
-  table.grid button.cell[aria-pressed="true"] { border-color:var(--ink); }
   table.per { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-  table.per th, table.per td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--line); font-size:14px; }
+  table.per th, table.per td { padding:7px 8px; text-align:right; border-bottom:1px solid var(--line); font-size:14px; }
   table.per th:first-child, table.per td:first-child { text-align:left; font-weight:500; }
-  table.per thead th { font-size:12px; color:var(--muted); }
+  table.per thead th { font-size:13px; }
   table.per tr.total td { font-weight:700; border-top:2px solid var(--ink); }
-  .bar { display:flex; height:30px; border-radius:6px; overflow:hidden; background:var(--line); }
-  .bar span { height:100%; }
-  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:8px; font-size:12px; }
-  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
-  .legend em { font-style:normal; color:var(--muted); }
-  .cmp { display:grid; grid-template-columns:minmax(120px,38%) 1fr 90px; gap:8px; align-items:center; margin-bottom:6px; font-size:13px; }
+  table.per tr.memo td { color:var(--muted); font-size:13px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:10px; }
+  .stat { border:1px solid var(--line); border-radius:8px; padding:10px 12px; border-left-width:5px; }
+  .stat .k { font-size:12px; color:var(--muted); }
+  .stat .v { font-size:24px; font-weight:700; }
+  .stat .s { font-size:12px; color:var(--muted); }
+  .verdict { padding:9px 12px; border-radius:6px; font-size:14px; border-left:4px solid var(--good); background:color-mix(in srgb,var(--good) 12%,transparent); margin-bottom:6px; }
+  .cmp { display:grid; grid-template-columns:minmax(120px,34%) 1fr 90px; gap:8px; align-items:center; margin-bottom:6px; font-size:13px; }
   .cmp .track { height:16px; background:var(--line); border-radius:4px; position:relative; }
   .cmp .fill { position:absolute; top:0; bottom:0; border-radius:4px; }
-  .cmp.sel .lbl { font-weight:700; }
   .cmp .val { text-align:right; font-variant-numeric:tabular-nums; }
   .disclaimer { font-size:12px; color:var(--muted); }
-  .tools { display:flex; gap:8px; flex-wrap:wrap; }
+  label.chk { display:flex; gap:8px; align-items:flex-start; color:var(--ink); font-size:14px; }
+  label.chk input { width:auto; margin-top:3px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Household Disposable Income Planner</h1>
-  <p>Compare career combinations for you and your partner. Nevada (no state income tax), each of you filing as single, estimates only. Data stays in this browser.</p>
+  <h1>Job Option Income Planner</h1>
+  <p>Compare two job options for one person: income and income after expenses. Nevada (no state income tax), filing as single, estimates only. Data stays in this browser.</p>
 </header>
 
 <main>
-  <section id="inputs">
+  <section>
+    <div class="card"><h2>Job options</h2><div id="options"></div></div>
     <div class="card">
-      <h2>Your careers</h2>
-      <div id="careers-you"></div>
-      <button class="primary" data-add="you">+ Add career for you</button>
-    </div>
-    <div class="card">
-      <h2>Your partner's careers</h2>
-      <div id="careers-wife"></div>
-      <button class="primary" data-add="wife">+ Add career for partner</button>
-    </div>
-    <div class="card">
-      <h2>Shared monthly expenses</h2>
-      <label for="housing">Rent / mortgage</label>
+      <h2>Her monthly expenses</h2>
+      <h3>Shared household bills</h3>
+      <label for="housing">Rent / mortgage (total)</label>
       <input id="housing" type="number" min="0" step="50">
-      <p class="hint">If a career has a housing override (e.g. different city), your career's override is used first, then your partner's.</p>
-      <h3>Debt payments</h3>
-      <div id="debts"></div>
-      <button data-addl="debts">+ Add debt</button>
-      <h3>Living costs</h3>
-      <div id="living"></div>
-      <button data-addl="living">+ Add cost</button>
-      <h3>Split of shared expenses</h3>
-      <div class="row"><div><label for="youShare">Your share (%)</label><input id="youShare" type="number" min="0" max="100" step="1"></div>
-        <div><label>Partner's share</label><input id="wifeShare" disabled></div></div>
-      <p class="hint">Rent and shared debts/costs are split by these percentages for the per-person results. Default is 50/50.</p>
-    </div>
-    <div class="card">
-      <h2>Your personal monthly expenses</h2>
-      <h3>Debt payments</h3><div id="you-debts"></div><button data-addl="you.debts">+ Add debt</button>
-      <h3>Living costs</h3><div id="you-living"></div><button data-addl="you.living">+ Add cost</button>
-    </div>
-    <div class="card">
-      <h2>Partner's personal monthly expenses</h2>
-      <h3>Debt payments</h3><div id="wife-debts"></div><button data-addl="wife.debts">+ Add debt</button>
-      <h3>Living costs</h3><div id="wife-living"></div><button data-addl="wife.living">+ Add cost</button>
-      <p class="hint">Reality check: most people underestimate living costs. Use your last 3 months of bank/card statements.</p>
+      <div id="debts" style="margin-top:8px"></div><button data-addl="debts">+ Add shared debt</button>
+      <div id="living" style="margin-top:8px"></div><button data-addl="living">+ Add shared cost</button>
+      <div class="row" style="margin-top:10px"><div><label for="share">Her share of shared bills (%)</label><input id="share" type="number" min="0" max="100" step="1"></div></div>
+      <h3>Her personal expenses</h3>
+      <div id="pdebts"></div><button data-addl="pdebts">+ Add debt</button>
+      <div id="pliving" style="margin-top:8px"></div><button data-addl="pliving">+ Add cost</button>
+      <p class="hint">Reality check: most people underestimate living costs. Use the last 3 months of bank/card statements.</p>
     </div>
     <div class="card">
       <h2>Tips tax treatment</h2>
-      <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px">
-        <input type="checkbox" id="tipDed" style="width:auto;margin-top:3px">
-        <span>Apply federal "no tax on tips" deduction (up to $25,000, 2025&ndash;2028, phases out above $150k income for single filers)</span></label>
-      <p class="hint">Only applies to qualifying tipped jobs (e.g. servers, bartenders, casino dealers), and only to income tax, not Social Security/Medicare. Tips must be reported. Turn off if unsure and confirm with a tax pro or the IRS guidance.</p>
+      <label class="chk"><input type="checkbox" id="tipDed"><span>Apply the federal "no tax on tips" deduction (up to $25,000, 2025&ndash;2028, phases out above $150k for single filers)</span></label>
+      <p class="hint">Only for qualifying tipped jobs, only reduces income tax (not Social Security/Medicare), and tips must be reported. Turn off if unsure.</p>
     </div>
-    <div class="card">
-      <h2>Backup</h2>
-      <div class="tools">
-        <button id="export">Export JSON</button>
-        <button id="import">Import JSON</button>
-        <button id="reset">Reset to examples</button>
-      </div>
-      <input id="file" type="file" accept="application/json" hidden>
-    </div>
+    <div class="card"><button id="reset">Reset to defaults</button> <span class="hint" id="resetMsg"></span></div>
   </section>
 
-  <section id="results">
+  <section>
     <div class="card">
-      <h2>Pairings: monthly disposable income</h2>
-      <p class="hint">Rows are <b>your</b> career, columns are <b>your partner's</b>. Click a cell to inspect it.</p>
-      <div id="grid" style="overflow-x:auto"></div>
-    </div>
-    <div class="card">
-      <h2 id="selTitle">Selected scenario</h2>
-      <div class="cards" id="stats"></div>
-      <div id="flag"></div>
-      <h3>You vs. your partner</h3>
+      <div class="seg" id="scenSeg" role="group" aria-label="Tip scenario">
+        <button data-scen="0">Low tips</button><button data-scen="0.5">Average tips</button><button data-scen="1">High tips</button></div>
       <div class="seg" id="periodSeg" role="group" aria-label="Period">
         <button data-period="26">Bi-weekly</button><button data-period="12">Monthly</button><button data-period="1">Yearly</button></div>
-      <div style="overflow-x:auto;margin-top:8px"><table class="per" id="who"></table></div>
-      <h3>Household per-period breakdown</h3>
-      <div style="overflow-x:auto"><table class="per" id="per"></table></div>
-      <p class="hint">Bi-weekly = yearly &divide; 26 paychecks. Monthly = yearly &divide; 12. Monthly bills are converted from your monthly inputs, so two bi-weekly months a year have a third paycheck.</p>
-      <h3>Where the year's gross pay goes</h3>
-      <div class="bar" id="bar" role="img" aria-label="Breakdown of gross income"></div>
-      <div class="legend" id="legend"></div>
+      <div style="height:12px"></div>
+      <div class="stats" id="stats"></div>
+      <div id="verdict"></div>
+      <div style="overflow-x:auto;margin-top:8px"><table class="per" id="tbl"></table></div>
     </div>
     <div class="card">
-      <h2>All pairings, ranked</h2>
+      <h2>Monthly income after expenses, all tip scenarios</h2>
       <div id="cmp"></div>
     </div>
-    <p class="disclaimer">Estimates, not tax advice. Each person is taxed separately as a single filer using 2026 federal brackets, standard deduction, FICA. Ignores tax credits, itemized deductions, employer match, and self-employment tax. Update the <code>TAX</code> constants in this file each year.</p>
+    <p class="disclaimer">Estimates, not tax advice. Single filer, 2026 federal brackets and standard deduction, plus Social Security and Medicare. Assumes all tips are reported. Ignores credits, itemized deductions, benefits and health premiums. Update the <code>TAX</code> constants in this file each year.</p>
   </section>
 </main>
 
 <script>
-// ---------- Tax constants (2026, single filers). Update yearly. ----------
+// ---------- Tax constants (2026, single filer). Update yearly. ----------
 const TAX = {
-  year: 2026,
-  // Each person files SINGLE (unmarried). Update yearly.
-  stdDeduction: 16100,
-  brackets: [ // [upper bound of bracket, rate]
-    [12400, .10], [50400, .12], [105700, .22], [201775, .24],
-    [256225, .32], [640600, .35], [Infinity, .37]
-  ],
+  year: 2026, stdDeduction: 16100,
+  brackets: [[12400, .10], [50400, .12], [105700, .22], [201775, .24], [256225, .32], [640600, .35], [Infinity, .37]],
   ssRate: .062, ssWageBase: 184500,
-  // 'No tax on tips' federal income-tax deduction (2025-2028). Does NOT reduce FICA.
-  tipDeductionMax: 25000, tipPhaseoutStart: 150000, tipPhaseoutPer1000: 100,
+  tipDeductionMax: 25000, tipPhaseoutStart: 150000, tipPhaseoutPer1000: 100, // 'no tax on tips' (2025-2028), income tax only
   medicareRate: .0145, addlMedicareRate: .009, addlMedicareThreshold: 200000
 };
 
-// ---------- Pure calculation ----------
-function num(x) { const n = parseFloat(x); return isFinite(n) && n > 0 ? n : 0; }
-
-function annualTips(c) { return c ? num(c.tipDay) * num(c.tipDays) * num(c.tipWeeks) : 0; }
-
-function annualGross(c) {
-  if (!c) return 0;
-  const base = c.mode === 'hourly' ? num(c.rate) * num(c.hours) * num(c.weeks) : num(c.salary);
-  return base + num(c.bonus) + annualTips(c);
-}
+// ---------- Calculation (pure) ----------
+const num = x => { const n = parseFloat(x); return isFinite(n) && n > 0 ? n : 0; };
 
 function federalTax(taxable) {
   let tax = 0, lower = 0;
-  for (const [upper, rate] of TAX.brackets) {
-    if (taxable > lower) tax += (Math.min(taxable, upper) - lower) * rate;
-    lower = upper;
-  }
+  for (const [upper, rate] of TAX.brackets) { if (taxable > lower) tax += (Math.min(taxable, upper) - lower) * rate; lower = upper; }
   return tax;
 }
 
-// One person's taxes, filed as single.
-function personCalc(c, tipDeduction) {
-  const gross = annualGross(c), tips = annualTips(c);
-  const k401 = c ? (gross - tips) * Math.min(100, num(c.k401)) / 100 : 0; // 401(k) assumed on wages, not tips
-  const health = c ? Math.min(gross, num(c.health) * 12) : 0;
-  const ficaWages = gross - health; // 401(k) deferrals are still FICA wages; Section 125 health is not
-  const ss = Math.min(ficaWages, TAX.ssWageBase) * TAX.ssRate;
-  const medicare = ficaWages * TAX.medicareRate + Math.max(0, ficaWages - TAX.addlMedicareThreshold) * TAX.addlMedicareRate;
+// t = 0 (low tips) .. 1 (high tips); 0.5 = average of the range
+function optionCalc(opt, t, S) {
+  let wages = 0, tips = 0, shifts = 0, hours = 0;
+  const weeks = num(opt.weeks);
+  for (const j of opt.jobs) {
+    const sh = num(j.days) * weeks, hr = sh * num(j.hrs);
+    shifts += sh; hours += hr; wages += hr * num(j.rate);
+    tips += sh * (num(j.tipLow) + (num(j.tipHigh) - num(j.tipLow)) * t);
+  }
+  const gross = wages + tips;
+  const ss = Math.min(gross, TAX.ssWageBase) * TAX.ssRate;
+  const medicare = gross * TAX.medicareRate + Math.max(0, gross - TAX.addlMedicareThreshold) * TAX.addlMedicareRate;
   let tipDed = 0;
-  if (tipDeduction && tips > 0) {
+  if (S.tipDeduction && tips > 0) {
     const over = Math.max(0, gross - TAX.tipPhaseoutStart);
     tipDed = Math.max(0, Math.min(tips, TAX.tipDeductionMax) - Math.ceil(over / 1000) * TAX.tipPhaseoutPer1000);
   }
-  const taxable = Math.max(0, gross - k401 - health - TAX.stdDeduction - tipDed);
-  const fed = federalTax(taxable);
-  const fica = ss + medicare;
-  return { gross, tips, tipDed, k401, health, fed, fica, net: gross - k401 - health - fed - fica };
+  const fed = federalTax(Math.max(0, gross - TAX.stdDeduction - tipDed));
+  const fica = ss + medicare, net = gross - fed - fica;
+  const expenses = expensesPerYear(S);
+  return { wages, tips, gross, shifts, hours, fed, fica, tipDed, net, expenses, after: net - expenses };
 }
 
-function calc(careerA, careerB, exp) {
-  const a = personCalc(careerA, exp.tipDeduction), b = personCalc(careerB, exp.tipDeduction);
-  const gross = a.gross + b.gross, net = a.net + b.net;
-  const k401 = a.k401 + b.k401, health = a.health + b.health;
-  const ov = (careerA && num(careerA.housing)) || (careerB && num(careerB.housing)) || 0;
-  const housing = (ov || num(exp.housing)) * 12;
-  const sum = l => (l || []).reduce((s, d) => s + num(d.amount), 0) * 12;
-  const P = exp.personal || { you: {}, wife: {} };
-  const sharedDebt = sum(exp.debts), sharedLiving = sum(exp.living);
-  const debt = sharedDebt + sum(P.you.debts) + sum(P.wife.debts);
-  const living = sharedLiving + sum(P.you.living) + sum(P.wife.living);
-  const disposable = net - housing - debt - living;
-
-  const youPct = Math.min(100, num(exp.youShare)) / 100;
-  const sharedTotal = housing + sharedDebt + sharedLiving;
-  const person = (x, pe, pct) => {
-    const personal = sum(pe.debts) + sum(pe.living), shared = sharedTotal * pct;
-    return Object.assign({}, x, { personal, shared, disposable: x.net - personal - shared });
-  };
-  return { gross, tips: a.tips + b.tips, tipDed: a.tipDed + b.tipDed, k401, health, fed: a.fed + b.fed, fica: a.fica + b.fica,
-           net, housing, debt, living, disposable,
-           monthly: disposable / 12, savingsRate: net > 0 ? disposable / net : 0,
-           you: person(a, P.you, youPct), wife: person(b, P.wife, 1 - youPct) };
+function expensesPerYear(S) {
+  const sum = l => (l || []).reduce((s, d) => s + num(d.amount), 0);
+  const shared = num(S.housing) + sum(S.debts) + sum(S.living);
+  return (shared * Math.min(100, num(S.share)) / 100 + sum(S.pdebts) + sum(S.pliving)) * 12;
 }
 
 // ---------- State ----------
-const KEY = 'disposableIncomePlanner.v1';
+const KEY = 'partnerIncomePlanner.v1', OLD_KEY = 'disposableIncomePlanner.v1';
 let uid = 0; const nid = () => 'i' + (++uid) + Math.random().toString(36).slice(2, 6);
-const NONE = { id: 'none', name: 'No income / student', mode: 'salary', salary: 0 };
+const job = (name, rate, hrs, days, tipLow, tipHigh) => ({ id: nid(), name, rate, hrs, days, tipLow, tipHigh });
+const rows = (...a) => a.map(([name, amount]) => ({ id: nid(), name, amount }));
 
 function defaults() {
-  const c = (name, o) => Object.assign({ id: nid(), name, mode: 'salary', salary: 0, rate: 0, hours: 40, weeks: 52,
-    bonus: 0, k401: 5, health: 150, housing: '', tipDay: 0, tipDays: 5, tipWeeks: 50 }, o);
-  const c1 = c('Example: Tech job', { owner: 'you', salary: 85000 });
-  const c2 = c('Example: Hourly trade', { owner: 'you', mode: 'hourly', rate: 32, hours: 40, weeks: 50, health: 100 });
-  const c4 = c('Example: Office job', { owner: 'wife', salary: 50000, k401: 3, health: 100 });
-  const c3 = c('Example: Tipped (server/dealer)', { owner: 'wife', mode: 'hourly', rate: 12, hours: 30, weeks: 50, k401: 0, health: 0, tipDay: 120, tipDays: 4, tipWeeks: 50 });
   return {
-    careers: [c1, c2, c4, c3], you: c1.id, wife: c3.id,
-    housing: 1700, youShare: 50,
-    personal: { you: { debts: [], living: [{ id: nid(), name: 'Personal spending', amount: 150 }] },
-                wife: { debts: [], living: [{ id: nid(), name: 'Personal spending', amount: 150 }] } },
-    debts: [{ id: nid(), name: 'Student loan', amount: 250 }, { id: nid(), name: 'Car', amount: 350 }],
-    living: [{ id: nid(), name: 'Food', amount: 700 }, { id: nid(), name: 'Utilities & phone', amount: 300 },
-             { id: nid(), name: 'Insurance', amount: 250 }, { id: nid(), name: 'Transport / gas', amount: 200 },
-             { id: nid(), name: 'Misc', amount: 300 }]
+    scen: 0.5, period: 12, tipDeduction: true,
+    options: [
+      // Option 1: two locations of the same chain, 5 shifts a week in total. Shift length is an ASSUMPTION: edit it.
+      { name: 'Option 1: Two restaurants', weeks: 52, jobs: [job('Restaurant 1', 12, 6, 2, 150, 150), job('Restaurant 2', 13.5, 6, 3, 50, 50)] },
+      // Option 2: one restaurant, $80-$120 tips. Shift length and days per week are ASSUMPTIONS: edit them.
+      { name: 'Option 2: One restaurant', weeks: 52, jobs: [job('Restaurant', 12, 6, 5, 80, 120)] }
+    ],
+    housing: 1700, share: 50,
+    debts: rows(['Student loan', 250], ['Car', 350]),
+    living: rows(['Food', 700], ['Utilities & phone', 300], ['Insurance', 250], ['Transport / gas', 200], ['Misc', 300]),
+    pdebts: [], pliving: rows(['Personal spending', 150])
   };
 }
 
-// Older saves had one shared career list: give each person their own copy.
-function migrate(s) {
-  s.personal = s.personal || {};
-  for (const o of ['you', 'wife']) { s.personal[o] = s.personal[o] || {}; s.personal[o].debts = s.personal[o].debts || []; s.personal[o].living = s.personal[o].living || []; }
-  if (s.youShare === undefined || s.youShare === '') s.youShare = 50;
-  if (s.careers.every(c => c.owner)) return s;
-  const out = [], map = { you: {}, wife: {} };
-  for (const c of s.careers) for (const o of ['you', 'wife']) {
-    if (c.owner) { if (c.owner === o) out.push(c); continue; }
-    const copy = Object.assign({}, c, { id: nid(), owner: o }); out.push(copy); map[o][c.id] = copy.id;
-  }
-  s.careers = out; s.you = map.you[s.you] || s.you; s.wife = map.wife[s.wife] || s.wife;
-  return s;
+// Keep expenses entered in the earlier two-person version of this tool.
+function fromOld() {
+  try {
+    const o = JSON.parse(localStorage.getItem(OLD_KEY)); if (!o || !Array.isArray(o.debts)) return null;
+    const P = (o.personal && o.personal.wife) || {};
+    const you = o.youShare === undefined || o.youShare === '' ? 50 : o.youShare;
+    return { housing: o.housing, share: 100 - Math.min(100, num(you)), debts: o.debts, living: o.living,
+             pdebts: P.debts || [], pliving: P.living || [], tipDeduction: o.tipDeduction !== false };
+  } catch (e) { return null; }
 }
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-state = state && Array.isArray(state.careers) ? migrate(state) : migrate(defaults());
+if (!state || !Array.isArray(state.options) || state.options.length !== 2) state = Object.assign(defaults(), fromOld() || {});
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
 // ---------- Helpers ----------
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const usd = n => (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
-const careersFor = o => state.careers.filter(c => c.owner === o);
-const careerById = id => id === 'none' ? NONE : state.careers.find(c => c.id === id) || NONE;
-const getList = k => { const [a, b] = k.split('.'); return b ? state.personal[a][b] : state[a]; };
-const exp = () => ({ housing: state.housing, debts: state.debts, living: state.living, personal: state.personal, youShare: state.youShare, tipDeduction: state.tipDeduction !== false });
+const COLORS = ['var(--a)', 'var(--b)'];
 
-// ---------- Input rendering (only rebuilt on structure changes, not on typing) ----------
-function numField(label, field, id, extra = '') {
-  return `<div><label>${label}</label><input type="number" min="0" step="any" data-c="${id}" data-f="${field}" value="${esc(state.careers.find(c => c.id === id)[field])}" ${extra}></div>`;
+// ---------- Inputs ----------
+const nf = (label, o, j, f, v) => `<div><label>${label}</label><input type="number" min="0" step="any" data-o="${o}" ${j ? `data-j="${j}"` : ''} data-f="${f}" value="${esc(v)}"></div>`;
+
+function renderOptions() {
+  $('options').innerHTML = state.options.map((opt, oi) => `
+    <div class="job" style="border-left:5px solid ${COLORS[oi]}">
+      <div class="opt-title"><input data-o="${oi}" data-f="name" value="${esc(opt.name)}" aria-label="Option name"></div>
+      ${opt.jobs.map(j => `
+        <div class="job">
+          <div class="job-head"><input data-o="${oi}" data-j="${j.id}" data-f="name" value="${esc(j.name)}" aria-label="Job name">
+            <button class="icon" data-delj="${j.id}" data-o="${oi}" title="Remove job" aria-label="Remove job">✕</button></div>
+          <div class="row">${nf('Hourly wage ($)', oi, j.id, 'rate', j.rate)}${nf('Hours / shift', oi, j.id, 'hrs', j.hrs)}${nf('Days / week', oi, j.id, 'days', j.days)}</div>
+          <div class="row">${nf('Tips / day, low ($)', oi, j.id, 'tipLow', j.tipLow)}${nf('Tips / day, high ($)', oi, j.id, 'tipHigh', j.tipHigh)}</div>
+        </div>`).join('')}
+      <button data-addj="${oi}">+ Add job to this option</button>
+      <div class="row" style="margin-top:8px">${nf('Weeks worked / year', oi, '', 'weeks', opt.weeks)}</div>
+      <p class="hint">Set low and high tips equal for a single estimate. Average tips use the midpoint.</p>
+    </div>`).join('');
 }
 
-function renderCareers() {
-  for (const o of ['you', 'wife']) $('careers-' + o).innerHTML = careersFor(o).map(c => {
-    const pay = c.mode === 'hourly'
-      ? `<div class="row">${numField('Hourly rate ($)', 'rate', c.id)}${numField('Hours / week', 'hours', c.id)}${numField('Weeks / year', 'weeks', c.id)}</div>`
-      : `<div class="row">${numField('Annual salary ($)', 'salary', c.id)}</div>`;
-    return `<div class="career" data-id="${c.id}">
-      <div class="career-head">
-        <input data-c="${c.id}" data-f="name" value="${esc(c.name)}" aria-label="Career name">
-        <button class="icon" data-del="${c.id}" title="Remove career" aria-label="Remove career">✕</button>
-      </div>
-      <div class="seg" role="group" aria-label="Pay type">
-        <button data-mode="salary" data-c="${c.id}" aria-pressed="${c.mode !== 'hourly'}">Salary</button>
-        <button data-mode="hourly" data-c="${c.id}" aria-pressed="${c.mode === 'hourly'}">Hourly</button>
-      </div>
-      <div style="height:8px"></div>
-      ${pay}
-      <div class="row">${numField('Est. tips / shift ($)', 'tipDay', c.id)}${numField('Tipped shifts / week', 'tipDays', c.id)}${numField('Weeks / year', 'tipWeeks', c.id)}</div>
-      <div class="hint">Estimated tips: <b data-tips="${c.id}">${usd(annualTips(c))}</b>/yr (about <b data-tipsmo="${c.id}">${usd(annualTips(c) / 12)}</b>/mo)</div>
-      <div class="hint">Annual gross incl. bonus &amp; tips: <b data-gross="${c.id}">${usd(annualGross(c))}</b></div>
-      <div class="row">${numField('Bonus / yr ($)', 'bonus', c.id)}${numField('401(k) %', 'k401', c.id)}${numField('Health premium / mo ($)', 'health', c.id)}</div>
-      <div class="row">${numField('Housing override / mo ($, optional)', 'housing', c.id)}</div>
-    </div>`;
-  }).join('');
-}
-
-function listRows(kind) {
-  const arr = getList(kind);
-  $(kind.replace('.', '-')).innerHTML = arr.map(r =>
-    `<div class="line"><input data-l="${kind}" data-id="${r.id}" data-f="name" value="${esc(r.name)}" aria-label="Name">
-     <input type="number" min="0" step="any" data-l="${kind}" data-id="${r.id}" data-f="amount" value="${esc(r.amount)}" aria-label="Monthly amount">
-     <button class="icon" data-ldel="${kind}" data-id="${r.id}" aria-label="Remove">✕</button></div>`).join('');
+function listRows(k) {
+  $(k).innerHTML = state[k].map(r =>
+    `<div class="line"><input data-l="${k}" data-id="${r.id}" data-f="name" value="${esc(r.name)}" aria-label="Name">
+     <input type="number" min="0" step="any" data-l="${k}" data-id="${r.id}" data-f="amount" value="${esc(r.amount)}" aria-label="Monthly amount">
+     <button class="icon" data-ldel="${k}" data-id="${r.id}" aria-label="Remove">✕</button></div>`).join('');
 }
 
 function renderInputs() {
-  renderCareers(); ['debts', 'living', 'you.debts', 'you.living', 'wife.debts', 'wife.living'].forEach(listRows);
-  $('youShare').value = state.youShare; $('wifeShare').value = 100 - Math.min(100, num(state.youShare));
-  $('housing').value = state.housing;
-  $('tipDed').checked = state.tipDeduction !== false;
+  renderOptions(); ['debts', 'living', 'pdebts', 'pliving'].forEach(listRows);
+  $('housing').value = state.housing; $('share').value = state.share; $('tipDed').checked = !!state.tipDeduction;
 }
 
-// ---------- Results rendering ----------
-function colorFor(v, max) {
-  if (v < 0) { const t = Math.min(1, -v / (max || 1)); return `hsl(5 ${55 + 25 * t}% ${88 - 18 * t}%)`; }
-  const t = Math.min(1, v / (max || 1)); return `hsl(150 ${35 + 25 * t}% ${90 - 32 * t}%)`;
-}
-
-function allPairs() {
-  const list = [NONE, ...careersFor('wife')];
-  const rows = [NONE, ...careersFor('you')];
-  const pairs = [];
-  for (const a of rows) for (const b of list) pairs.push({ a: a.id, b: b.id, r: calc(careerById(a.id), careerById(b.id), exp()) });
-  return pairs;
-}
-
+// ---------- Results ----------
 function renderResults() {
-  const rowOpts = [NONE, ...careersFor('you')], colOpts = [NONE, ...careersFor('wife')];
-  const pairs = allPairs();
-  const maxAbs = Math.max(1, ...pairs.map(p => Math.abs(p.r.monthly)));
-
-  // grid
-  const head = colOpts.map(o => `<th scope="col">${esc(o.name)}</th>`).join('');
-  const body = rowOpts.map(a => `<tr><th scope="row" class="rh">${esc(a.name)}</th>` + colOpts.map(b => {
-    const r = pairs.find(p => p.a === a.id && p.b === b.id).r;
-    const sel = state.you === a.id && state.wife === b.id;
-    return `<td><button class="cell" data-pa="${a.id}" data-pb="${b.id}" aria-pressed="${sel}" style="background:${colorFor(r.monthly, maxAbs)}">${usd(r.monthly)}</button></td>`;
-  }).join('') + '</tr>').join('');
-  $('grid').innerHTML = `<table class="grid"><thead><tr><th class="rh">You ↓ / Partner →</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
-
-  // selected scenario
-  if (!rowOpts.some(o => o.id === state.you)) state.you = 'none';
-  if (!colOpts.some(o => o.id === state.wife)) state.wife = 'none';
-  const A = careerById(state.you), B = careerById(state.wife);
-  const r = calc(A, B, exp());
-  $('selTitle').textContent = `You: ${A.name}  +  Partner: ${B.name}`;
-  const cls = v => v < 0 ? 'neg' : 'pos';
-  $('stats').innerHTML = [
-    ['Disposable / month', `<span class="${cls(r.monthly)}">${usd(r.monthly)}</span>`],
-    ['Disposable / bi-weekly', `<span class="${cls(r.disposable)}">${usd(r.disposable / 26)}</span>`],
-    ['Disposable / year', `<span class="${cls(r.disposable)}">${usd(r.disposable)}</span>`],
-    ['Take-home / month', usd(r.net / 12)],
-    ['Take-home / bi-weekly', usd(r.net / 26)],
-    ['Left of take-home', `${(r.savingsRate * 100).toFixed(0)}%`],
-    ['Gross / year', usd(r.gross)]
-  ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-
-  const lines = [['Gross pay', r.gross], ...(r.tips ? [['&nbsp;&nbsp;of which tips', r.tips]] : []), ['Federal tax', -r.fed], ['FICA', -r.fica], ['401(k) + health', -(r.k401 + r.health)],
-    ['Take-home', r.net, 1], ['Housing', -r.housing], ['Debt payments', -r.debt], ['Living costs', -r.living], ['Disposable income', r.disposable, 1]];
-  $('per').innerHTML = '<thead><tr><th></th><th>Bi-weekly</th><th>Monthly</th><th>Yearly</th></tr></thead><tbody>' +
-    lines.map(([n, v, t]) => `<tr class="${t ? 'total' : ''}"><td>${n}</td><td class="${v < 0 && t ? 'neg' : ''}">${usd(v / 26)}</td><td class="${v < 0 && t ? 'neg' : ''}">${usd(v / 12)}</td><td class="${v < 0 && t ? 'neg' : ''}">${usd(v)}</td></tr>`).join('') + '</tbody>';
-
-  const per = state.period || 12, pName = { 26: 'bi-weekly', 12: 'monthly', 1: 'yearly' }[per];
+  const per = state.period, t = state.scen, S = state;
+  document.querySelectorAll('[data-scen]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.scen === t)));
   document.querySelectorAll('[data-period]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.period === per)));
-  const wl = [['Gross pay', x => x.gross], ['Federal tax', x => -x.fed], ['FICA', x => -x.fica], ['401(k) + health', x => -(x.k401 + x.health)],
-    ['Take-home', x => x.net, 1], ['Share of shared expenses', x => -x.shared], ['Personal expenses', x => -x.personal], ['Disposable income', x => x.disposable, 1]];
-  const hh = { gross: r.gross, fed: r.fed, fica: r.fica, k401: r.k401, health: r.health, net: r.net, shared: r.housing + (r.debt + r.living - r.you.personal - r.wife.personal), personal: r.you.personal + r.wife.personal, disposable: r.disposable };
-  const cell = (v, t) => `<td class="${t && v < 0 ? 'neg' : ''}">${usd(v / per)}</td>`;
-  $('who').innerHTML = `<thead><tr><th>${pName}</th><th>You</th><th>Partner</th><th>Household</th></tr></thead><tbody>` +
-    wl.map(([n, f, t]) => `<tr class="${t ? 'total' : ''}"><td>${n}</td>${cell(f(r.you), t)}${cell(f(r.wife), t)}${cell(f(hh), t)}</tr>`).join('') + '</tbody>';
+  const pName = { 26: 'bi-weekly', 12: 'monthly', 1: 'yearly' }[per];
+  const R = state.options.map(o => optionCalc(o, t, S));
+  const cls = v => v < 0 ? 'neg' : 'pos';
 
-  let flag = '';
-  if (r.gross === 0) flag = `<div class="flag">No income selected for this pairing.</div>`;
-  else if (r.disposable < 0) flag = `<div class="flag bad">This scenario is <b>${usd(-r.monthly)}/month short</b>: expenses exceed take-home pay.</div>`;
-  else if (r.savingsRate < 0.1) flag = `<div class="flag">Thin margin: under 10% of take-home is left. One surprise bill could cause trouble.</div>`;
-  else flag = `<div class="flag ok">Healthy margin. Remember 401(k) contributions (${usd(r.k401 / 12)}/mo) are saved on top of this.</div>`;
-  $('flag').innerHTML = flag;
+  $('stats').innerHTML = R.map((r, i) => `<div class="stat" style="border-left-color:${COLORS[i]}">
+    <div class="k">${esc(state.options[i].name)}</div>
+    <div class="v ${cls(r.after)}">${usd(r.after / per)}</div>
+    <div class="s">income after expenses, ${pName} &middot; take-home ${usd(r.net / per)}</div></div>`).join('');
 
-  // breakdown bar
-  const parts = [
-    ['Federal tax', r.fed, 'var(--c-fed)'], ['FICA (SS + Medicare)', r.fica, 'var(--c-fica)'],
-    ['401(k) + health', r.k401 + r.health, 'var(--c-pre)'], ['Housing', r.housing, 'var(--c-house)'],
-    ['Debt', r.debt, 'var(--c-debt)'], ['Living', r.living, 'var(--c-live)'],
-    ['Disposable', Math.max(0, r.disposable), 'var(--c-disp)']
-  ];
-  const total = parts.reduce((s, p) => s + p[1], 0) || 1;
-  $('bar').innerHTML = parts.map(([n, v, c]) => `<span style="width:${v / total * 100}%;background:${c}" title="${n}: ${usd(v)}"></span>`).join('');
-  $('legend').innerHTML = parts.map(([n, v, c]) => `<span><i style="background:${c}"></i>${n} <em>${usd(v / 12)}/mo</em></span>`).join('');
-  if (r.disposable < 0) $('legend').innerHTML += `<span class="neg"><b>Shortfall ${usd(-r.disposable / 12)}/mo (not shown in bar)</b></span>`;
+  const d = (R[0].after - R[1].after) / 12, best = d >= 0 ? 0 : 1;
+  const tl = { 0: 'low', 0.5: 'average', 1: 'high' }[t] || 'selected';
+  $('verdict').innerHTML = Math.abs(d) < 1
+    ? `<div class="verdict">The two options come out about even at ${tl} tips.</div>`
+    : `<div class="verdict"><b>${esc(state.options[best].name)}</b> leaves about <b>${usd(Math.abs(d))}/month</b> more after expenses at ${tl} tips (${usd(Math.abs(d) * 12)}/year).</div>`;
 
-  // ranked comparison
-  const ranked = pairs.filter(p => p.r.gross > 0).sort((x, y) => y.r.monthly - x.r.monthly);
-  const lo = Math.min(0, ...ranked.map(p => p.r.monthly)), hi = Math.max(1, ...ranked.map(p => p.r.monthly));
-  const span = hi - lo, zero = (0 - lo) / span * 100;
-  $('cmp').innerHTML = ranked.map(p => {
-    const v = p.r.monthly, w = Math.abs(v) / span * 100;
-    const left = v >= 0 ? zero : zero - w;
-    const sel = p.a === state.you && p.b === state.wife;
-    return `<div class="cmp ${sel ? 'sel' : ''}"><div class="lbl">${esc(careerById(p.a).name)} + ${esc(careerById(p.b).name)}</div>
-      <div class="track"><div class="fill" style="left:${left}%;width:${w}%;background:${v >= 0 ? 'var(--good)' : 'var(--bad)'}"></div></div>
-      <div class="val ${v < 0 ? 'neg' : ''}">${usd(v)}/mo</div></div>`;
-  }).join('') || '<p class="hint">Enter pay for at least one career.</p>';
+  const lines = [
+    ['Wages', r => r.wages], ['Tips', r => r.tips], ['Gross income', r => r.gross, 1],
+    ['Federal income tax', r => -r.fed], ['Social Security + Medicare', r => -r.fica], ['Take-home pay', r => r.net, 1],
+    ['Expenses (her share + personal)', r => -r.expenses], ['Income after expenses', r => r.after, 1]];
+  const memo = [['Shifts per week', r => (r.shifts / num(state.options[R.indexOf(r)].weeks) || 0).toFixed(1)],
+    ['Gross income per shift', r => usd(r.shifts ? r.gross / r.shifts : 0)],
+    ['Gross income per hour worked (wages + tips)', r => '$' + (r.hours ? r.gross / r.hours : 0).toFixed(2)]];
+  $('tbl').innerHTML = `<thead><tr><th>${pName}</th>${state.options.map((o, i) => `<th style="color:${COLORS[i]}">${esc(o.name)}</th>`).join('')}</tr></thead><tbody>` +
+    lines.map(([n, f, tot]) => `<tr class="${tot ? 'total' : ''}"><td>${n}</td>${R.map(r => { const v = f(r); return `<td class="${tot && v < 0 ? 'neg' : ''}">${usd(v / per)}</td>`; }).join('')}</tr>`).join('') +
+    memo.map(([n, f]) => `<tr class="memo"><td>${n}</td>${R.map(r => `<td>${f(r)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+
+  const items = [];
+  state.options.forEach((o, i) => [[0, 'low'], [0.5, 'avg'], [1, 'high']].forEach(([tt, n]) =>
+    items.push({ label: `${o.name.replace(/^Option \d+: /, '')} (${n} tips)`, v: optionCalc(o, tt, S).after / 12, c: COLORS[i] })));
+  const lo = Math.min(0, ...items.map(x => x.v)), hi = Math.max(1, ...items.map(x => x.v)), span = hi - lo, zero = -lo / span * 100;
+  $('cmp').innerHTML = items.map(x => {
+    const w = Math.abs(x.v) / span * 100, left = x.v >= 0 ? zero : zero - w;
+    return `<div class="cmp"><div>${esc(x.label)}</div><div class="track"><div class="fill" style="left:${left}%;width:${w}%;background:${x.v >= 0 ? x.c : 'var(--bad)'}"></div></div><div class="val ${x.v < 0 ? 'neg' : ''}">${usd(x.v)}/mo</div></div>`;
+  }).join('');
 }
 
 // ---------- Events ----------
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'tipDed') state.tipDeduction = t.checked;
-  else if (t.id === 'housing') state.housing = t.value;
-  else if (t.id === 'youShare') { state.youShare = t.value; $('wifeShare').value = 100 - Math.min(100, num(t.value)); }
-  else if (t.dataset.c) {
-    const c = state.careers.find(x => x.id === t.dataset.c); if (!c) return;
-    c[t.dataset.f] = t.value;
-    const g = document.querySelector(`[data-gross="${c.id}"]`); if (g) g.textContent = usd(annualGross(c));
-    const tp = document.querySelector(`[data-tips="${c.id}"]`); if (tp) tp.textContent = usd(annualTips(c));
-    const tm = document.querySelector(`[data-tipsmo="${c.id}"]`); if (tm) tm.textContent = usd(annualTips(c) / 12);
-  } else if (t.dataset.l) {
-    const row = getList(t.dataset.l).find(x => x.id === t.dataset.id); if (row) row[t.dataset.f] = t.value;
+  if (t.id === 'housing') state.housing = t.value;
+  else if (t.id === 'share') state.share = t.value;
+  else if (t.id === 'tipDed') state.tipDeduction = t.checked;
+  else if (t.dataset.l) { const r = state[t.dataset.l].find(x => x.id === t.dataset.id); if (r) r[t.dataset.f] = t.value; }
+  else if (t.dataset.o !== undefined) {
+    const o = state.options[+t.dataset.o];
+    const target = t.dataset.j ? o.jobs.find(j => j.id === t.dataset.j) : o;
+    if (target) target[t.dataset.f] = t.value;
   } else return;
   save(); renderResults();
 });
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.mode) {
-    state.careers.find(c => c.id === t.dataset.c).mode = t.dataset.mode;
-    save(); renderCareers(); renderResults();
-  } else if (t.dataset.del) {
-    state.careers = state.careers.filter(c => c.id !== t.dataset.del);
-    save(); renderCareers(); renderResults();
-  } else if (t.dataset.ldel) {
-    const arr = getList(t.dataset.ldel); const i = arr.findIndex(r => r.id === t.dataset.id); if (i >= 0) arr.splice(i, 1);
-    save(); listRows(t.dataset.ldel); renderResults();
-  } else if (t.dataset.period) {
-    state.period = +t.dataset.period; save(); renderResults();
-  } else if (t.dataset.pa) {
-    state.you = t.dataset.pa; state.wife = t.dataset.pb; save(); renderResults();
-  }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.scen !== undefined) state.scen = +b.dataset.scen;
+  else if (b.dataset.period) state.period = +b.dataset.period;
+  else if (b.dataset.addj !== undefined) { state.options[+b.dataset.addj].jobs.push(job('New job', 12, 6, 1, 0, 0)); save(); renderOptions(); }
+  else if (b.dataset.delj) { const o = state.options[+b.dataset.o]; o.jobs = o.jobs.filter(j => j.id !== b.dataset.delj); save(); renderOptions(); }
+  else if (b.dataset.addl) { state[b.dataset.addl].push({ id: nid(), name: b.dataset.addl.endsWith('debts') ? 'Debt' : 'Cost', amount: 0 }); save(); listRows(b.dataset.addl); }
+  else if (b.dataset.ldel) { state[b.dataset.ldel] = state[b.dataset.ldel].filter(r => r.id !== b.dataset.id); save(); listRows(b.dataset.ldel); }
+  else if (b.id === 'reset') {
+    if (b.dataset.armed) { state = defaults(); save(); renderInputs(); delete b.dataset.armed; b.textContent = 'Reset to defaults'; $('resetMsg').textContent = ''; }
+    else { b.dataset.armed = 1; b.textContent = 'Click again to confirm'; $('resetMsg').textContent = 'This replaces everything with the defaults.'; return; }
+  } else return;
+  save(); renderResults();
 });
-
-document.querySelectorAll('[data-add]').forEach(btn => btn.onclick = () => {
-  state.careers.push({ id: nid(), owner: btn.dataset.add, name: 'New career', mode: 'salary', salary: 0, rate: 0, hours: 40, weeks: 52, bonus: 0, k401: 0, health: 0, housing: '', tipDay: 0, tipDays: 5, tipWeeks: 50 });
-  save(); renderCareers(); renderResults();
-});
-document.querySelectorAll('[data-addl]').forEach(btn => btn.onclick = () => {
-  const k = btn.dataset.addl; getList(k).push({ id: nid(), name: k.endsWith('debts') ? 'Debt' : 'Cost', amount: 0 }); save(); listRows(k);
-});
-$('export').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.download = 'disposable-income-plan.json'; a.click(); URL.revokeObjectURL(a.href);
-};
-$('import').onclick = () => $('file').click();
-$('file').onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    try {
-      const s = JSON.parse(rd.result);
-      if (!Array.isArray(s.careers) || !Array.isArray(s.debts) || !Array.isArray(s.living)) throw 0;
-      state = migrate(s); save(); renderInputs(); renderResults();
-    } catch (err) { alert('That file is not a valid plan.'); }
-  };
-  rd.readAsText(f); e.target.value = '';
-};
-$('reset').onclick = () => { if (confirm('Replace everything with the example data?')) { state = defaults(); save(); renderInputs(); renderResults(); } };
 
 renderInputs(); renderResults();
 </script>
